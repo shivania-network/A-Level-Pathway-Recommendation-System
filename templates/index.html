@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Level Pathway Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 12px 25px;
+            background: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.9em;
+        }
+        
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-predict, .btn-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-predict:hover, .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .result-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .result-card.show {
+            display: block;
+        }
+        
+        .pathway-badge {
+            display: inline-block;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        
+        .pathway-badge.stem {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .pathway-badge.arts {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .pathway-badge.humanities {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .error, .success {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+        }
+        
+        .error.show, .success.show {
+            display: block;
+        }
+        
+        .success {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+        }
+        
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .file-upload.dragover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .probability-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .probability-label {
+            width: 120px;
+            font-weight: 600;
+        }
+        
+        .probability-bar {
+            flex: 1;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-left: 10px;
+        }
+        
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 A-Level Pathway Recommendation System</h1>
+            <p>Discover the ideal academic pathway based on S1, S2, and S3 performance</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab(event, 'predict')">📊 Predict Pathway</button>
+            <button class="tab-button" onclick="switchTab(event, 'upload')">📤 Upload Data</button>
+            <button class="tab-button" onclick="switchTab(event, 'batch')">📑 Batch Predict</button>
+            <button class="tab-button" onclick="switchTab(event, 'info')">ℹ️ Information</button>
+        </div>
+        
+        <div id="predict" class="tab-content active">
+            <h2>Student Score Input</h2>
+            <div class="error" id="predictError"></div>
+            
+            <form id="predictionForm">
+                <h3>S1 (Senior 1)</h3>
+                <div class="form-grid" id="s1Grid"></div>
+                
+                <h3>S2 (Senior 2)</h3>
+                <div class="form-grid" id="s2Grid"></div>
+                
+                <h3>S3 (Senior 3)</h3>
+                <div class="form-grid" id="s3Grid"></div>
+                
+                <div class="button-group" style="margin-top: 20px;">
+                    <button type="button" class="btn-predict" onclick="predictPathway()">🚀 Predict Pathway</button>
+                    <button type="reset" class="btn-reset">🔄 Clear Form</button>
+                </div>
+            </form>
+            
+            <div class="loading" id="predictLoading">
+                <div class="spinner"></div>
+                <p>Analyzing scores...</p>
+            </div>
+            
+            <div class="result-card" id="resultCard">
+                <h3>Recommendation Result</h3>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div class="pathway-badge" id="pathwayBadge"></div>
+                    <p>Confidence: <strong id="confidence">0%</strong></p>
+                </div>
+                <h4>Pathway Probabilities</h4>
+                <div id="probabilitiesDiv"></div>
+            </div>
+        </div>
+        
+        <div id="upload" class="tab-content">
+            <h2>Upload Student Data</h2>
+            <div class="error" id="uploadError"></div>
+            <div class="file-upload" id="fileUploadArea" ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)">
+                <p>📁 Drag CSV file here or click to select</p>
+                <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+            </div>
+            <button class="btn-upload" onclick="document.getElementById('fileInput').click()" style="margin-top: 15px; width: 100%;">Choose CSV File</button>
+            <div class="loading" id="uploadLoading"><div class="spinner"></div></div>
+            <div id="uploadResults"></div>
+        </div>
+        
+        <div id="batch" class="tab-content">
+            <h2>Batch Prediction</h2>
+            <div class="error" id="batchError"></div>
+            <div class="file-upload" id="batchFileArea" ondrop="handleBatchFileDrop(event)" ondragover="handleDragOver(event)">
+                <p>📁 Drag CSV file here or click to select</p>
+                <input type="file" id="batchFileInput" accept=".csv" style="display: none;" onchange="handleBatchFileSelect(event)">
+            </div>
+            <button class="btn-upload" onclick="document.getElementById('batchFileInput').click()" style="margin-top: 15px; width: 100%;">Choose CSV File</button>
+            <div class="loading" id="batchLoading"><div class="spinner"></div></div>
+            <div id="batchResults"></div>
+        </div>
+        
+        <div id="info" class="tab-content">
+            <h2>System Information</h2>
+            <h3>Required Fields</h3>
+            <p>30 features: S1, S2, S3 with 2 terms each (Math, Science, Social Studies, English, Kinyarwanda)</p>
+            <h3>Pathways</h3>
+            <ul style="margin-left: 20px;">
+                <li><strong>STEM:</strong> Mathematics and Sciences</li>
+                <li><strong>Humanities:</strong> Arts and Social Studies</li>
+                <li><strong>Arts:</strong> Languages and Creative Arts</li>
+            </ul>
+            <h3>System Status</h3>
+            <button class="btn-predict" onclick="checkHealth()">Check System Health</button>
+            <div id="healthStatus"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let featuresList = [];
+        
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function loadFeatures() {
+            try {
+                const response = await fetch(`${API_URL}/features`);
+                const data = await response.json();
+                featuresList = data.features;
+                generateFormFields();
+            } catch {
+                showError('predictError', 'Could not load form fields');
+            }
+        }
+        
+        function generateFormFields() {
+            ['s1', 's2', 's3'].forEach(level => {
+                const grid = document.getElementById(`${level}Grid`);
+                grid.innerHTML = '';
+                featuresList.filter(f => f.startsWith(level)).forEach(feature => {
+                    const group = document.createElement('div');
+                    group.className = 'form-group';
+                    group.innerHTML = `<label>${feature.replace(/_/g, ' ').toUpperCase()}</label><input type="number" id="${feature}" name="${feature}" min="0" max="100" required>`;
+                    grid.appendChild(group);
+                });
+            });
+        }
+        
+        async function predictPathway() {
+            const data = new FormData(document.getElementById('predictionForm'));
+            const obj = Object.fromEntries(data);
+            Object.keys(obj).forEach(k => obj[k] = parseFloat(obj[k]));
+            
+            document.getElementById('predictLoading').style.display = 'block';
+            try {
+                const res = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(obj)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    displayResults(result);
+                } else {
+                    showError('predictError', result.error);
+                }
+            } catch (e) {
+                showError('predictError', e.message);
+            } finally {
+                document.getElementById('predictLoading').style.display = 'none';
+            }
+        }
+        
+        function displayResults(result) {
+            const badge = document.getElementById('pathwayBadge');
+            badge.textContent = result.recommended_pathway;
+            badge.className = `pathway-badge ${result.recommended_pathway.toLowerCase()}`;
+            document.getElementById('confidence').textContent = `${(result.confidence * 100).toFixed(1)}%`;
+            
+            const probDiv = document.getElementById('probabilitiesDiv');
+            probDiv.innerHTML = '';
+            Object.entries(result.probabilities).forEach(([pathway, prob]) => {
+                const pct = (prob * 100).toFixed(1);
+                probDiv.innerHTML += `<div class="probability-item"><div class="probability-label">${pathway}</div><div class="probability-bar"><div class="probability-fill" style="width: ${pct}%">${pct}%</div></div></div>`;
+            });
+            document.getElementById('resultCard').classList.add('show');
+        }
+        
+        function handleFileDrop(e) { e.preventDefault(); if (e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]); }
+        function handleDragOver(e) { e.preventDefault(); }
+        function handleFileSelect(e) { if (e.target.files.length) uploadFile(e.target.files[0]); }
+        function handleBatchFileSelect(e) { if (e.target.files.length) processBatch(e.target.files[0]); }
+        function handleBatchFileDrop(e) { e.preventDefault(); if (e.dataTransfer.files.length) processBatch(e.dataTransfer.files[0]); }
+        
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            document.getElementById('uploadLoading').style.display = 'block';
+            try {
+                const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: formData });
+                const result = await res.json();
+                if (res.ok) {
+                    document.getElementById('uploadResults').innerHTML = `<h4>Success</h4><p>Students: ${result.data_summary.total_students}</p>`;
+                }
+            } finally {
+                document.getElementById('uploadLoading').style.display = 'none';
+            }
+        }
+        
+        async function processBatch(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            document.getElementById('batchLoading').style.display = 'block';
+            try {
+                const res = await fetch(`${API_URL}/batch-predict`, { method: 'POST', body: formData });
+                const result = await res.json();
+                if (res.ok) {
+                    let html = `<table style="width:100%; border-collapse: collapse;"><tr><th style="border:1px solid #ddd; padding:10px;">Student ID</th><th style="border:1px solid #ddd; padding:10px;">Pathway</th><th style="border:1px solid #ddd; padding:10px;">Confidence</th></tr>`;
+                    result.predictions.forEach(p => {
+                        html += `<tr><td style="border:1px solid #ddd; padding:10px;">${p.student_id}</td><td style="border:1px solid #ddd; padding:10px;">${p.predicted_pathway}</td><td style="border:1px solid #ddd; padding:10px;">${(p.confidence*100).toFixed(1)}%</td></tr>`;
+                    });
+                    html += `</table>`;
+                    document.getElementById('batchResults').innerHTML = html;
+                }
+            } finally {
+                document.getElementById('batchLoading').style.display = 'none';
+            }
+        }
+        
+        async function checkHealth() {
+            const res = await fetch(`${API_URL}/health`);
+            const data = await res.json();
+            document.getElementById('healthStatus').innerHTML = `<p>Status: ${data.status}</p><p>Model: ${data.model_loaded ? '✓' : '✗'}</p>`;
+        }
+        
+        function showError(id, msg) { document.getElementById(id).textContent = msg; document.getElementById(id).style.display = 'block'; }
+        
+        window.addEventListener('load', loadFeatures);
+    </script>
+</body>
+</html>
